@@ -348,6 +348,12 @@ with `mode` set to `ElementsSessionCreateRequest::MODE_SECURE` (3D Secure), `MOD
 or `MODE_NON_SECURE`. Cancelling a session that is confirming or has completed returns it
 unchanged.
 
+To pay with a saved card, set `card_id` on a `pay` session to a saved card of the order's
+customer. The card sheet then shows that card and asks only for its CVC. `card_id` cannot be
+combined with `save_card: true`. On success `card.id` is that card, and `card.exp_month` and
+`card.exp_year` are 0. If the card was deleted after the session was created, the session is
+`failed` with the `last_error` code `card_unavailable` and nothing was charged.
+
 `status`, `purpose` and the card `brand` are strings, so values added later still decode;
 compare them with the `ElementsSession::STATUS_*`, `ElementsSession::PURPOSE_*` and
 `ElementsCardSummary::BRAND_*` constants. Timestamps are RFC 3339 strings.
