@@ -30,6 +30,10 @@ pub struct ElementsSessionCreateRequest {
     /// Lets the buyer save the card on a `pay` session.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub save_card: bool,
+    /// A saved card of the order's customer, for a `pay` session: the card sheet shows that card
+    /// and asks only for its CVC. Cannot be combined with `save_card: true`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub card_id: Option<String>,
 }
 
 impl ElementsSessionCreateRequest {
@@ -42,6 +46,8 @@ impl ElementsSessionCreateRequest {
 }
 
 /// The card an Elements session holds: brand, last four digits and expiry.
+///
+/// For a session created with a `card_id`, `id` is that card and `exp_month` and `exp_year` are 0.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct ElementsCardSummary {
@@ -69,6 +75,9 @@ impl ElementsCardSummary {
 }
 
 /// Why the last attempt of an Elements session failed, such as `card_declined`.
+///
+/// `card_unavailable` means the saved card was deleted after the session was created: nothing was
+/// charged and the session is `failed`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct ElementsError {

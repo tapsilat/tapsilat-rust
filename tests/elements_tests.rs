@@ -98,6 +98,41 @@ fn create_pay_session_sends_only_set_fields_and_returns_the_secret() {
 }
 
 #[test]
+fn create_pay_session_sends_card_id_only_when_set() {
+    for (card_id, body) in [
+        (
+            Some("card-1".to_string()),
+            json!({"purpose": "pay", "order_reference_id": "order-ref-1", "card_id": "card-1"}),
+        ),
+        (
+            None,
+            json!({"purpose": "pay", "order_reference_id": "order-ref-1"}),
+        ),
+    ] {
+        let mut server = Server::new();
+        let mock = json_mock(
+            &mut server,
+            "POST",
+            "/api/v1/elements/sessions",
+            200,
+            json!({"id": "es_test_1", "client_secret": "es_test_1_secret_x"}),
+        )
+        .match_body(Matcher::Json(body))
+        .create();
+
+        client(&server)
+            .create_elements_session(ElementsSessionCreateRequest {
+                purpose: ElementsSession::PURPOSE_PAY.to_string(),
+                order_reference_id: Some("order-ref-1".to_string()),
+                card_id,
+                ..Default::default()
+            })
+            .unwrap();
+        mock.assert();
+    }
+}
+
+#[test]
 fn create_tokenize_session_sends_user_and_mode() {
     let mut server = Server::new();
     let mock = json_mock(
